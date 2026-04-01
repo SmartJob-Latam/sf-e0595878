@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartProspection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <style>
+    [data-drop] { display:none; position:absolute; z-index:50; }
+    [data-drop].open { display:block; }
+    .modal-bg { display:none; }
+    .modal-bg.open { display:flex; }
+    .group:hover .opacity-0 { opacity: 1; }
+    mark.hl { background:#bfdbfe; color:#1e3a5f; border-radius:2px; padding:0 2px; }
+    html.dark mark.hl { background:#1e40af; color:#bfdbfe; }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white">
+
+<div class="flex h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="w-64 shrink-0 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+    <div class="p-5 border-b border-gray-100 dark:border-gray-700">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight">SmartProspection</h1>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Motor de talento interno</p>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 px-3 py-3 overflow-y-auto" id="sidebar-nav"></nav>
+    <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">MP</div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold truncate">María Pérez</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Equipo Reclutamiento</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main area -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <!-- Header -->
+    <header class="shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-3">
+      <div class="flex items-center justify-end gap-2">
+        <!-- Theme -->
+        <button id="btn-theme" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">
+          <i id="icon-theme" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <!-- Notifications -->
+        <div class="relative">
+          <button id="btn-notif" class="relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+          </button>
+          <div id="drop-notif" data-drop class="right-0 top-11 w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-semibold text-sm">Notificaciones</h3>
+              <button id="btn-notif-read" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Marcar todas</button>
+            </div>
+            <hr class="border-gray-200 dark:border-gray-700 mb-3">
+            <div id="notif-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+          </div>
+        </div>
+        <!-- User -->
+        <div class="relative">
+          <button id="btn-user" class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold cursor-pointer">MP</button>
+          <div id="drop-user" data-drop class="right-0 top-11 w-60 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0">MP</div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm">María Pérez</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">m.perez@empresa.com</p>
+              </div>
+            </div>
+            <hr class="border-gray-200 dark:border-gray-700 mb-2">
+            <div class="space-y-0.5">
+              <button class="w-full flex items-center px-2 py-1.5 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"><i data-lucide="user" class="w-4 h-4 mr-2"></i>Mi perfil</button>
+              <button class="w-full flex items-center px-2 py-1.5 text-sm rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"><i data-lucide="settings" class="w-4 h-4 mr-2"></i>Configuración</button>
+            </div>
+            <hr class="border-gray-200 dark:border-gray-700 my-2">
+            <button class="w-full flex items-center px-2 py-1.5 text-sm rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400"><i data-lucide="log-out" class="w-4 h-4 mr-2"></i>Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="flex-1 overflow-auto bg-gray-50 dark:bg-gray-900" id="main"></main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal-bg" class="modal-bg fixed inset-0 bg-black/50 z-50 items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700">
+      <h3 id="modal-title" class="text-base font-semibold"></h3>
+      <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="modal-body" class="p-5"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const currentUser = { name: 'María Pérez', email: 'm.perez@empresa.com', role: 'Reclutamiento' };
+
+const employees = [
+  {
+    id: 'emp_1', name: 'Carlos Mendoza', position: 'Senior Backend Developer',
+    email: 'c.mendoza@empresa.com', department: 'Desarrollo', joinDate: 'Mar 2023',
+    experience: [
+      { company: 'Accenture', role: 'Java Developer', period: '2018 – 2021', technologies: ['Java', 'Spring Boot', 'AWS', 'Docker'] },
+      { company: 'IBM', role: 'Solutions Architect', period: '2021 – 2023', technologies: ['AWS', 'Kubernetes', 'Terraform', 'Docker'] }
+    ]
+  },
+  {
+    id: 'emp_2', name: 'María González', position: 'Project Manager Senior',
+    email: 'm.gonzalez@empresa.com', department: 'PMO', joinDate: 'Ene 2023',
+    experience: [
+      { company: 'Deloitte', role: 'Project Manager', period: '2016 – 2020', technologies: ['SAP', 'JIRA', 'Agile', 'PMI'] },
+      { company: 'Bancolombia', role: 'Digital PM', period: '2020 – 2022', technologies: ['Scrum', 'Azure', 'Power BI', 'JIRA'] }
+    ]
+  },
+  {
+    id: 'emp_3', name: 'Andrés Rodríguez', position: 'Data Scientist',
+    email: 'a.rodriguez@empresa.com', department: 'Data & Analytics', joinDate: 'Jun 2023',
+    experience: [
+      { company: 'Rappi', role: 'Data Analyst', period: '2019 – 2021', technologies: ['Python', 'SQL', 'Tableau', 'Airflow'] },
+      { company: 'Mercado Libre', role: 'Senior Data Scientist', period: '2021 – 2023', technologies: ['Python', 'Machine Learning', 'BigQuery', 'Spark'] }
+    ]
+  },
+  {
+    id: 'emp_4', name: 'Laura Pérez', position: 'UX/UI Designer Lead',
+    email: 'l.perez@empresa.com', department: 'Diseño', joinDate: 'Abr 2022',
+    experience: [
+      { company: 'Globant', role: 'UX Designer', period: '2017 – 2020', technologies: ['Figma', 'Adobe XD', 'Sketch', 'UserTesting'] },
+      { company: 'BBVA', role: 'Product Designer', period: '2020 – 2022', technologies: ['Figma', 'UX Research', 'Design System', 'Miro'] }
+    ]
+  },
+  {
+    id: 'emp_5', name: 'Felipe Torres', position: 'DevOps Engineer',
+    email: 'f.torres@empresa.com', department: 'Infraestructura', joinDate: 'Sep 2024',
+    experience: [
+      { company: 'Oracle', role: 'Cloud Engineer', period: '2018 – 2022', technologies: ['Oracle Cloud', 'Terraform', 'Ansible', 'Linux'] },
+      { company: 'Softtek', role: 'DevOps Lead', period: '2022 – 2024', technologies: ['AWS', 'Docker', 'Kubernetes', 'Jenkins'] }
+    ]
+  },
+  {
+    id: 'emp_6', name: 'Valentina Cruz', position: 'Business Analyst SAP',
+    email: 'v.cruz@empresa.com', department: 'Consultoría', joinDate: 'Feb 2024',
+    experience: [
+      { company: 'SAP', role: 'Functional Analyst', period: '2019 – 2022', technologies: ['SAP FICO', 'S/4HANA', 'SAP BW', 'ABAP'] },
+      { company: 'Accenture', role: 'Senior Business Analyst', period: '2022 – 2024', technologies: ['SAP', 'BPM', 'JIRA', 'Power BI'] }
+    ]
+  },
+  {
+    id: 'emp_7', name: 'Diego Martínez', position: 'Frontend Developer',
+    email: 'd.martinez@empresa.com', department: 'Desarrollo', joinDate: 'Nov 2024',
+    experience: [
+      { company: 'Rappi', role: 'Frontend Developer', period: '2020 – 2022', technologies: ['React', 'TypeScript', 'Next.js', 'Redux'] },
+      { company: 'Globant', role: 'Senior Frontend Engineer', period: '2022 – 2024', technologies: ['React', 'Vue.js', 'GraphQL', 'Storybook'] }
+    ]
+  },
+  {
+    id: 'emp_8', name: 'Ana Ramírez', position: 'Sales Engineer',
+    email: 'a.ramirez@empresa.com', department: 'Comercial', joinDate: 'Jul 2022',
+    experience: [
+      { company: 'Salesforce', role: 'Sales Engineer', period: '2018 – 2021', technologies: ['Salesforce CRM', 'Apex', 'SOQL', 'Lightning'] },
+      { company: 'HubSpot', role: 'Solutions Engineer', period: '2021 – 2022', technologies: ['HubSpot', 'Salesforce', 'APIs REST', 'Zapier'] }
+    ]
+  },
+  {
+    id: 'emp_9', name: 'Sebastián López', position: 'Backend Developer',
+    email: 's.lopez@empresa.com', department: 'Desarrollo', joinDate: 'Ene 2024',
+    experience: [
+      { company: 'Mercado Libre', role: 'Backend Developer', period: '2019 – 2022', technologies: ['Java', 'Kotlin', 'Kafka', 'Redis'] },
+      { company: 'Nubank', role: 'Senior Developer', period: '2022 – 2024', technologies: ['Kotlin', 'Microservicios', 'PostgreSQL', 'gRPC'] }
+    ]
+  },
+  {
+    id: 'emp_10', name: 'Camila Vargas', position: 'Cloud Architect',
+    email: 'c.vargas@empresa.com', department: 'Infraestructura', joinDate: 'Mar 2023',
+    experience: [
+      { company: 'Microsoft', role: 'Cloud Architect', period: '2017 – 2021', technologies: ['Azure', '.NET', 'Power Platform', 'Teams'] },
+      { company: 'IBM', role: 'Azure Practice Lead', period: '2021 – 2023', technologies: ['Azure', 'Terraform', 'CI/CD', 'DevSecOps'] }
+    ]
+  },
+  {
+    id: 'emp_11', name: 'Juan Herrera', position: 'Security Engineer',
+    email: 'j.herrera@empresa.com', department: 'Seguridad', joinDate: 'May 2023',
+    experience: [
+      { company: 'Deloitte', role: 'Security Consultant', period: '2018 – 2021', technologies: ['SIEM', 'ISO 27001', 'PCI-DSS', 'Splunk'] },
+      { company: 'Bancolombia', role: 'SecOps Engineer', period: '2021 – 2023', technologies: ['AWS Security', 'Penetration Testing', 'SOC', 'FortiGate'] }
+    ]
+  },
+  {
+    id: 'emp_12', name: 'Isabela Moreno', position: 'Product Manager',
+    email: 'i.moreno@empresa.com', department: 'Producto', joinDate: 'Oct 2022',
+    experience: [
+      { company: 'BBVA', role: 'Product Owner', period: '2018 – 2021', technologies: ['Scrum', 'OKRs', 'Analytics', 'Roadmapping'] },
+      { company: 'Nubank', role: 'Product Manager', period: '2021 – 2022', technologies: ['Product Analytics', 'A/B Testing', 'SQL', 'Mixpanel'] }
+    ]
+  },
+  {
+    id: 'emp_13', name: 'Ricardo Jiménez', position: 'ML Engineer',
+    email: 'r.jimenez@empresa.com', department: 'Data & Analytics', joinDate: 'Ago 2024',
+    experience: [
+      { company: 'Google', role: 'Machine Learning Engineer', period: '2019 – 2022', technologies: ['TensorFlow', 'Python', 'GCP', 'BigQuery'] },
+      { company: 'Rappi', role: 'AI Lead Engineer', period: '2022 – 2024', technologies: ['PyTorch', 'MLOps', 'Kubernetes', 'FastAPI'] }
+    ]
+  },
+  {
+    id: 'emp_14', name: 'Paula Sánchez', position: 'Scrum Master / Agile Coach',
+    email: 'p.sanchez@empresa.com', department: 'PMO', joinDate: 'Jun 2022',
+    experience: [
+      { company: 'Softtek', role: 'Scrum Master', period: '2017 – 2021', technologies: ['Agile', 'SAFe', 'JIRA', 'Confluence'] },
+      { company: 'Oracle', role: 'Agile Coach', period: '2021 – 2022', technologies: ['SAFe', 'Scrum', 'OKRs', 'Coaching'] }
+    ]
+  }
+];
+
+const cvDocuments = [
+  { id: 'cv_1',  employeeName: 'Carlos Mendoza',   fileName: 'CV_Carlos_Mendoza.pdf',          uploadedBy: 'María Pérez',  uploadedAt: '2025-03-10', status: 'Procesado',  size: '245 KB' },
+  { id: 'cv_2',  employeeName: 'María González',    fileName: 'CV_Maria_Gonzalez_2024.pdf',     uploadedBy: 'María Pérez',  uploadedAt: '2025-03-10', status: 'Procesado',  size: '312 KB' },
+  { id: 'cv_3',  employeeName: 'Andrés Rodríguez',  fileName: 'CV_Andres_Rodriguez.pdf',        uploadedBy: 'Luis Ramírez', uploadedAt: '2025-03-11', status: 'Procesado',  size: '189 KB' },
+  { id: 'cv_4',  employeeName: 'Laura Pérez',       fileName: 'Laura_Perez_CV.pdf',             uploadedBy: 'Luis Ramírez', uploadedAt: '2025-03-11', status: 'Procesado',  size: '278 KB' },
+  { id: 'cv_5',  employeeName: 'Felipe Torres',     fileName: 'FTorres_CV_DevOps.pdf',          uploadedBy: 'María Pérez',  uploadedAt: '2025-03-15', status: 'Procesado',  size: '201 KB' },
+  { id: 'cv_6',  employeeName: 'Valentina Cruz',    fileName: 'VCruz_Curriculum.pdf',           uploadedBy: 'María Pérez',  uploadedAt: '2025-03-15', status: 'Procesado',  size: '334 KB' },
+  { id: 'cv_7',  employeeName: 'Diego Martínez',    fileName: 'Diego_Martinez_CV.pdf',          uploadedBy: 'Luis Ramírez', uploadedAt: '2025-03-18', status: 'Procesado',  size: '256 KB' },
+  { id: 'cv_8',  employeeName: 'Ana Ramírez',       fileName: 'CV_Ana_Ramirez_2024.pdf',        uploadedBy: 'María Pérez',  uploadedAt: '2025-03-20', status: 'Procesado',  size: '298 KB' },
+  { id: 'cv_9',  employeeName: 'Sebastián López',   fileName: 'Sebastian_Lopez.pdf',            uploadedBy: 'Luis Ramírez', uploadedAt: '2025-03-22', status: 'Procesado',  size: '221 KB' },
+  { id: 'cv_10', employeeName: 'Camila Vargas',     fileName: 'CVargas_Arquitecta_Cloud.pdf',   uploadedBy: 'María Pérez',  uploadedAt: '2025-03-25', status: 'Procesado',  size: '387 KB' },
+  { id: 'cv_11', employeeName: 'Juan Herrera',      fileName: 'JHerrera_Security_CV.pdf',       uploadedBy: 'Luis Ramírez', uploadedAt: '2025-03-28', status: 'Procesado',  size: '267 KB' },
+  { id: 'cv_12', employeeName: 'Isabela Moreno',    fileName: 'Isabela_Moreno_PM.pdf',          uploadedBy: 'María Pérez',  uploadedAt: '2025-04-01', status: 'Procesado',  size: '309 KB' },
+  { id: 'cv_13', employeeName: 'Ricardo Jiménez',   fileName: 'RJimenez_ML_Engineer.pdf',       uploadedBy: 'María Pérez',  uploadedAt: '2025-04-01', status: 'Procesando', size: '445 KB' },
+  { id: 'cv_14', employeeName: 'Paula Sánchez',     fileName: 'PSanchez_AgileCoach.pdf',        uploadedBy: 'Luis Ramírez', uploadedAt: '2025-04-01', status: 'Error',      size: '198 KB' }
+];
+
+const notifications = [
+  { title: 'CV procesado exitosamente', message: 'El CV de Isabela Moreno fue indexado y está disponible para búsqueda', time: 'Hace 2h', unread: true },
+  { title: 'Error de procesamiento', message: 'El CV de Paula Sánchez requiere revisión manual', time: 'Hace 3h', unread: true },
+  { title: 'Búsqueda realizada', message: "Equipo Comercial buscó 'Accenture' — 2 perfiles encontrados", time: 'Hace 5h', unread: true },
+  { title: 'CV cargado', message: 'Luis Ramírez cargó el CV de Ricardo Jiménez', time: 'Hace 6h', unread: false },
+  { title: 'Reporte semanal listo', message: 'El resumen de búsquedas de esta semana está disponible en el panel', time: 'Ayer', unread: false }
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+const S = {
+  page: 'search',
+  dark: false,
+  searchQ: '',
+  searchResults: null,
+  colQ: '',
+  colDept: 'all',
+  uploadFilter: 'all',
+  uploadNextId: 15
+};
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+
+const NAV = [
+  { id: 'search',        label: 'Búsqueda',         icon: 'search' },
+  { id: 'collaborators', label: 'Colaboradores',     icon: 'users' },
+  { id: 'upload',        label: 'Gestión de CVs',    icon: 'upload-cloud' },
+  { id: 'dashboard',     label: 'Panel de Control',  icon: 'bar-chart-2' }
+];
+
+// ─── CORE HELPERS ─────────────────────────────────────────────────────────────
+
+function icons() { lucide.createIcons(); }
+
+function go(page) {
+  S.page = page;
+  closeDrops();
+  renderSidebar();
+  renderPage();
+}
+
+function renderSidebar() {
+  const el = document.getElementById('sidebar-nav');
+  el.innerHTML = NAV.map(n => {
+    const active = S.page === n.id;
+    const cls = active
+      ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold'
+      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700';
+    return `<button data-nav="${n.id}" class="w-full flex items-center gap-3 px-3 py-2 mb-0.5 text-sm rounded-lg transition-colors ${cls}">
+      <i data-lucide="${n.icon}" class="w-4 h-4 shrink-0"></i>${n.label}
+    </button>`;
+  }).join('');
+  icons();
+}
+
+function renderNotifications() {
+  const list = document.getElementById('notif-list');
+  list.innerHTML = notifications.map(n => `
+    <div class="p-2.5 rounded-lg ${n.unread ? 'bg-blue-50 dark:bg-blue-900/20' : 'bg-gray-50 dark:bg-gray-700/40'}">
+      <div class="flex items-start gap-2">
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-semibold">${n.title}</p>
+          <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 leading-snug">${n.message}</p>
+          <p class="text-xs text-gray-400 mt-1">${n.time}</p>
+        </div>
+        ${n.unread ? '<div class="w-2 h-2 bg-blue-500 rounded-full mt-1 shrink-0"></div>' : ''}
+      </div>
+    </div>`).join('');
+  document.getElementById('notif-dot').style.display = notifications.some(n => n.unread) ? 'block' : 'none';
+  icons();
+}
+
+function renderPage() {
+  const main = document.getElementById('main');
+  switch (S.page) {
+    case 'search':        main.innerHTML = searchHTML();        afterSearch();        break;
+    case 'collaborators': main.innerHTML = collaboratorsHTML(); afterCollaborators(); break;
+    case 'upload':        main.innerHTML = uploadHTML();        afterUpload();        break;
+    case 'dashboard':     main.innerHTML = dashboardHTML();     afterDashboard();     break;
+    default:              main.innerHTML = searchHTML();        afterSearch();
+  }
+  icons();
+}
+
+function modal(title, bodyHtml) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-bg').classList.add('open');
+  icons();
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+
+function toggleDrop(e, id) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains('open');
+  closeDrops();
+  if (!wasOpen) el.classList.add('open');
+}
+function closeDrops() { document.querySelectorAll('[data-drop]').forEach(el => el.classList.remove('open')); }
+
+function toggleTheme() {
+  S.dark = !S.dark;
+  document.documentElement.classList.toggle('dark', S.dark);
+  document.getElementById('icon-theme').setAttribute('data-lucide', S.dark ? 'sun' : 'moon');
+  icons();
+}
+
+function initials(name) {
+  return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+const AVATAR_COLORS = ['bg-blue-500','bg-purple-500','bg-green-600','bg-orange-500','bg-pink-500','bg-teal-500','bg-indigo-500','bg-red-500','bg-yellow-600','bg-cyan-600'];
+function avatarDiv(name, size = 'w-10 h-10', textSize = 'text-sm') {
+  const color = AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
+  return `<div class="${size} ${color} rounded-full flex items-center justify-center ${textSize} font-bold text-white shrink-0">${initials(name)}</div>`;
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.className = 'fixed bottom-6 right-6 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 px-4 py-2 rounded-lg text-sm z-[100] shadow-lg transition-opacity';
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2000);
+}
+
+// ─── SEARCH PAGE ──────────────────────────────────────────────────────────────
+
+function hlText(text, query) {
+  if (!query) return text;
+  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return text.replace(re, '<mark class="hl">$1</mark>');
+}
+
+function doSearch(q) {
+  S.searchQ = q.trim();
+  if (!S.searchQ) { S.searchResults = null; renderResultsArea(); return; }
+  const ql = S.searchQ.toLowerCase();
+
+  const results = employees.filter(emp =>
+    emp.experience.some(ex =>
+      ex.company.toLowerCase().includes(ql) ||
+      ex.role.toLowerCase().includes(ql) ||
+      ex.technologies.some(t => t.toLowerCase().includes(ql))
+    )
+  );
+
+  let suggestions = [];
+  if (results.length < 2) {
+    const prefix = ql.substring(0, 3);
+    suggestions = employees
+      .filter(e => !results.includes(e))
+      .filter(e => e.experience.some(ex =>
+        ex.technologies.some(t => t.toLowerCase().startsWith(prefix)) ||
+        ex.company.toLowerCase().startsWith(prefix)
+      ))
+      .slice(0, 3);
+    if (suggestions.length === 0 && results.length === 0) {
+      suggestions = employees.slice(0, 3);
+    }
+  }
+
+  S.searchResults = { results, suggestions, query: S.searchQ };
+  renderResultsArea();
+}
+
+function renderResultsArea() {
+  const container = document.getElementById('results-area');
+  if (!container) return;
+
+  if (!S.searchResults) {
+    container.innerHTML = popularSearchesHTML();
+    icons();
+    return;
+  }
+
+  const { results, suggestions, query } = S.searchResults;
+  const ql = query.toLowerCase();
+  let html = '';
+
+  if (results.length > 0) {
+    html += `<div class="flex items-center justify-between mb-3">
+      <p class="text-sm text-gray-600 dark:text-gray-400">
+        <span class="font-semibold text-gray-900 dark:text-white">${results.length} colaborador${results.length !== 1 ? 'es' : ''}</span>
+        con experiencia en "<span class="font-semibold text-blue-600 dark:text-blue-400">${query}</span>"
+      </p>
+      <span class="text-xs text-gray-400 flex items-center gap-1">
+        <i data-lucide="zap" class="w-3 h-3 text-green-500"></i> Respuesta &lt; 1s
+      </span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      ${results.map(emp => {
+        const matched = emp.experience.filter(ex =>
+          ex.company.toLowerCase().includes(ql) ||
+          ex.role.toLowerCase().includes(ql) ||
+          ex.technologies.some(t => t.toLowerCase().includes(ql))
+        );
+        return resultCard(emp, matched, ql, false);
+      }).join('')}
+    </div>`;
+  }
+
+  if (results.length === 0) {
+    html += `<div class="text-center py-10 mb-6">
+      <div class="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-7 h-7 text-gray-400"></i>
+      </div>
+      <h3 class="text-base font-semibold text-gray-700 dark:text-gray-300">Sin resultados directos para "${query}"</h3>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Mostrando perfiles con habilidades o experiencias similares</p>
+    </div>`;
+  }
+
+  if (suggestions.length > 0) {
+    html += `<div class="flex items-center gap-2 mb-3">
+      <i data-lucide="lightbulb" class="w-4 h-4 text-yellow-500"></i>
+      <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">Perfiles con experiencia similar</h3>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${suggestions.map(emp => resultCard(emp, emp.experience.slice(0, 1), ql, true)).join('')}
+    </div>`;
+  }
+
+  container.innerHTML = html;
+  icons();
+}
+
+function resultCard(emp, matchedExp, ql, isSuggestion) {
+  const expRows = matchedExp.map(ex => {
+    const techs = ex.technologies.map(t => {
+      const isMatch = t.toLowerCase().includes(ql);
+      return `<span class="px-1.5 py-0.5 rounded text-xs ${isMatch
+        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 font-semibold ring-1 ring-blue-300 dark:ring-blue-700'
+        : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}">${t}</span>`;
+    }).join('');
+    return `<div class="mb-2 last:mb-0">
+      <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+        <i data-lucide="building-2" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
+        <span class="text-sm font-semibold">${hlText(ex.company, ql)}</span>
+        <span class="text-gray-300 dark:text-gray-600">·</span>
+        <span class="text-xs text-gray-500 dark:text-gray-400">${ex.role}</span>
+        <span class="text-xs text-gray-400 ml-auto">${ex.period}</span>
+      </div>
+      <div class="flex flex-wrap gap-1">${techs}</div>
+    </div>`;
+  }).join('');
+
+  const borderCls = isSuggestion
+    ? 'border-dashed border-gray-300 dark:border-gray-600'
+    : 'border-gray-200 dark:border-gray-700 shadow-sm';
+
+  return `<div class="bg-white dark:bg-gray-800 border ${borderCls} rounded-xl p-4">
+    <div class="flex items-start gap-3 mb-3">
+      ${avatarDiv(emp.name, 'w-10 h-10', 'text-sm')}
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <p class="font-semibold text-sm leading-tight">${emp.name}</p>
+          ${isSuggestion ? '<span class="px-1.5 py-0.5 text-xs bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300 rounded-full shrink-0">Sugerido</span>' : ''}
+        </div>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">${emp.position}</p>
+        <p class="text-xs text-gray-400">${emp.department}</p>
+      </div>
+    </div>
+    <div class="border-t border-gray-100 dark:border-gray-700 pt-3 space-y-2">
+      ${expRows}
+    </div>
+    <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+      <button onclick="viewEmployee('${emp.id}')" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver perfil completo
+      </button>
+      <button onclick="copyContact('${emp.email}', '${emp.name}')" class="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" title="Copiar email">
+        <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>`;
+}
+
+function popularSearchesHTML() {
+  const popular = ['Accenture', 'IBM', 'Rappi', 'Globant', 'Bancolombia', 'SAP', 'Deloitte', 'Mercado Libre', 'Nubank', 'Oracle'];
+  const techs   = ['Python', 'React', 'Azure', 'AWS', 'Java', 'Salesforce', 'Kubernetes'];
+  const recent  = ['Accenture', 'Mercado Libre', 'Google'];
+  return `
+    <div class="mb-6">
+      <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Búsquedas recientes</p>
+      <div class="flex flex-wrap gap-2">
+        ${recent.map(t => `<button onclick="quickSearch('${t}')" class="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-200 dark:border-gray-600 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors bg-white dark:bg-gray-800">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-gray-400"></i>${t}
+        </button>`).join('')}
+      </div>
+    </div>
+    <div class="mb-6">
+      <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Empresas frecuentemente buscadas</p>
+      <div class="flex flex-wrap gap-2">
+        ${popular.map(t => `<button onclick="quickSearch('${t}')" class="px-3 py-1.5 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300 transition-colors">
+          ${t}
+        </button>`).join('')}
+      </div>
+    </div>
+    <div>
+      <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Tecnologías más buscadas</p>
+      <div class="flex flex-wrap gap-2">
+        ${techs.map(t => `<button onclick="quickSearch('${t}')" class="px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors">
+          ${t}
+        </button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function quickSearch(q) {
+  const input = document.getElementById('search-input');
+  if (input) input.value = q;
+  doSearch(q);
+}
+
+function searchHTML() {
+  return `<div class="p-6 max-w-4xl mx-auto">
+    <div class="text-center mb-8 pt-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium mb-4">
+        <i data-lucide="users" class="w-3.5 h-3.5"></i> ${employees.length} colaboradores indexados
+      </div>
+      <h1 class="text-3xl font-bold mb-2 tracking-tight">Encuentra el contacto interno ideal</h1>
+      <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto text-sm">
+        Busca por empresa, tecnología o rol para identificar colaboradores con experiencia relevante y generar introducciones cálidas
+      </p>
+    </div>
+
+    <div class="flex gap-2 mb-8">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"></i>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Busca por empresa (ej: Accenture, IBM) o tecnología (ej: Python, React)..."
+          value="${S.searchQ}"
+          class="w-full pl-12 pr-4 py-3.5 text-sm border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors placeholder-gray-400"
+        />
+      </div>
+      <button id="btn-search" class="px-5 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors flex items-center gap-2 shrink-0">
+        <i data-lucide="search" class="w-4 h-4"></i> Buscar
+      </button>
+    </div>
+
+    <div id="results-area"></div>
+  </div>`;
+}
+
+function afterSearch() {
+  const input = document.getElementById('search-input');
+  const btn   = document.getElementById('btn-search');
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(input.value); });
+  btn.addEventListener('click', () => doSearch(input.value));
+  renderResultsArea();
+}
+
+function copyContact(email, name) {
+  navigator.clipboard.writeText(email).catch(() => {});
+  showToast(`Email de ${name} copiado`);
+}
+
+function viewEmployee(id) {
+  const emp = employees.find(e => e.id === id);
+  if (!emp) return;
+  const expHTML = emp.experience.map(ex => `
+    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-3 last:mb-0">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <div>
+          <p class="font-semibold text-sm">${ex.company}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400">${ex.role}</p>
+        </div>
+        <span class="text-xs text-gray-500 bg-gray-100 dark:bg-gray-700 dark:text-gray-300 px-2 py-0.5 rounded shrink-0">${ex.period}</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${ex.technologies.map(t => `<span class="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded text-xs">${t}</span>`).join('')}
+      </div>
+    </div>`).join('');
+
+  modal(emp.name, `
+    <div class="space-y-4">
+      <div class="flex items-center gap-4">
+        ${avatarDiv(emp.name, 'w-14 h-14', 'text-lg')}
+        <div>
+          <p class="font-bold text-base">${emp.name}</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">${emp.position}</p>
+          <p class="text-xs text-gray-400">${emp.department} · Desde ${emp.joinDate}</p>
+          <a href="mailto:${emp.email}" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">${emp.email}</a>
+        </div>
+      </div>
+      <hr class="border-gray-200 dark:border-gray-700">
+      <div>
+        <p class="text-sm font-semibold mb-3 flex items-center gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-gray-500"></i>Experiencia laboral</p>
+        ${expHTML}
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal()" class="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">Cerrar</button>
+        <button onclick="copyContact('${emp.email}', '${emp.name}'); closeModal();" class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4"></i>Copiar email
+        </button>
+      </div>
+    </div>`);
+}
+
+// ─── COLLABORATORS PAGE ───────────────────────────────────────────────────────
+
+function collaboratorsHTML() {
+  const allDepts = ['all', ...new Set(employees.map(e => e.department))];
+  const filtered = employees.filter(e => {
+    const deptOk = S.colDept === 'all' || e.department === S.colDept;
+    const q = S.colQ.toLowerCase();
+    const qOk = !q || e.name.toLowerCase().includes(q)
+      || e.position.toLowerCase().includes(q)
+      || e.experience.some(ex => ex.company.toLowerCase().includes(q) || ex.technologies.some(t => t.toLowerCase().includes(q)));
+    return deptOk && qOk;
+  });
+
+  const deptTabs = allDepts.map(d => {
+    const cnt = d === 'all' ? employees.length : employees.filter(e => e.department === d).length;
+    const active = S.colDept === d;
+    return `<button data-dept="${d}" class="px-3 py-1.5 text-xs rounded-full whitespace-nowrap transition-colors ${active
+      ? 'bg-blue-600 text-white'
+      : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}">${d === 'all' ? 'Todos' : d} (${cnt})</button>`;
+  }).join('');
+
+  const cards = filtered.map(emp => {
+    const allTechs = [...new Set(emp.experience.flatMap(ex => ex.technologies))];
+    const displayTechs = allTechs.slice(0, 5);
+    const extra = allTechs.length - displayTechs.length;
+    const companies = emp.experience.map(ex => ex.company);
+    return `<div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 hover:shadow-md transition-shadow">
+      <div class="flex items-start gap-3 mb-3">
+        ${avatarDiv(emp.name, 'w-10 h-10', 'text-sm')}
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm truncate">${emp.name}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate">${emp.position}</p>
+          <span class="inline-block mt-1 px-2 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">${emp.department}</span>
+        </div>
+      </div>
+      <div class="mb-2">
+        <p class="text-xs text-gray-400 mb-1">Empresas</p>
+        <div class="flex flex-wrap gap-1">
+          ${companies.map(c => `<span class="px-2 py-0.5 text-xs bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">${c}</span>`).join('')}
+        </div>
+      </div>
+      <div class="mb-3">
+        <p class="text-xs text-gray-400 mb-1">Tecnologías</p>
+        <div class="flex flex-wrap gap-1">
+          ${displayTechs.map(t => `<span class="px-1.5 py-0.5 text-xs bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded">${t}</span>`).join('')}
+          ${extra > 0 ? `<span class="text-xs text-gray-400 self-center">+${extra} más</span>` : ''}
+        </div>
+      </div>
+      <button onclick="viewEmployee('${emp.id}')" class="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i>Ver perfil completo
+      </button>
+    </div>`;
+  }).join('');
+
+  return `<div class="p-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold">Colaboradores</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">${employees.length} colaboradores indexados en el sistema</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"></i>
+          <input id="col-search" type="text" placeholder="Nombre, empresa o tecnología..." value="${S.colQ}"
+            class="w-full pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+      <div class="flex gap-2 flex-wrap mb-5" id="dept-tabs">${deptTabs}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        ${filtered.length > 0 ? cards : `
+          <div class="col-span-full text-center py-16 text-gray-500 dark:text-gray-400">
+            <i data-lucide="user-x" class="w-12 h-12 mx-auto mb-4 opacity-40"></i>
+            <h3 class="text-lg font-medium mb-1">Sin colaboradores</h3>
+            <p class="text-sm">Ajusta el filtro o la búsqueda</p>
+          </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function afterCollaborators() {
+  const input = document.getElementById('col-search');
+  input.addEventListener('input', e => {
+    S.colQ = e.target.value;
+    reRenderCollaborators();
+  });
+  document.getElementById('dept-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-dept]');
+    if (!btn) return;
+    S.colDept = btn.getAttribute('data-dept');
+    reRenderCollaborators();
+  });
+}
+
+function reRenderCollaborators() {
+  const main = document.getElementById('main');
+  main.innerHTML = collaboratorsHTML();
+  afterCollaborators();
+  icons();
+}
+
+// ─── UPLOAD PAGE ──────────────────────────────────────────────────────────────
+
+function statusBadge(status) {
+  const map = {
+    'Procesado':  'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
+    'Procesando': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+    'Error':      'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300'
+  };
+  const icons_map = { 'Procesado': 'check-circle', 'Procesando': 'loader', 'Error': 'alert-circle' };
+  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${map[status] || 'bg-gray-100 text-gray-700'}">
+    <i data-lucide="${icons_map[status] || 'circle'}" class="w-3 h-3"></i>${status}
+  </span>`;
+}
+
+function uploadHTML() {
+  const filtered = S.uploadFilter === 'all' ? cvDocuments : cvDocuments.filter(d => d.status === S.uploadFilter);
+  const counts = {
+    total:     cvDocuments.length,
+    procesado: cvDocuments.filter(d => d.status === 'Procesado').length,
+    procesando:cvDocuments.filter(d => d.status === 'Procesando').length,
+    error:     cvDocuments.filter(d => d.status === 'Error').length
+  };
+
+  const filterBtns = [
+    { key: 'all',        label: `Todos (${counts.total})` },
+    { key: 'Procesado',  label: `Procesados (${counts.procesado})` },
+    { key: 'Procesando', label: `En proceso (${counts.procesando})` },
+    { key: 'Error',      label: `Con error (${counts.error})` }
+  ].map(f => `<button data-filter="${f.key}" class="px-3 py-1.5 text-xs rounded-lg transition-colors ${S.uploadFilter === f.key
+    ? 'bg-blue-600 text-white'
+    : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}">${f.label}</button>`).join('');
+
+  const rows = filtered.map(doc => `
+    <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors">
+      <td class="py-3 px-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-red-500 shrink-0"></i>
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-gray-900 dark:text-white truncate max-w-xs">${doc.fileName}</p>
+            <p class="text-xs text-gray-400">${doc.size}</p>
+          </div>
+        </div>
+      </td>
+      <td class="py-3 px-4 text-sm text-gray-700 dark:text-gray-300">${doc.employeeName}</td>
+      <td class="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">${doc.uploadedBy}</td>
+      <td class="py-3 px-4 text-sm text-gray-500 dark:text-gray-400">${doc.uploadedAt}</td>
+      <td class="py-3 px-4">${statusBadge(doc.status)}</td>
+      <td class="py-3 px-4">
+        <div class="flex items-center gap-1">
+          ${doc.status === 'Error' ? `<button onclick="reprocessDoc('${doc.id}')" class="p-1.5 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Reprocesar"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>` : ''}
+          <button onclick="deleteDoc('${doc.id}')" class="p-1.5 text-gray-400 hover:text-red-600 dark:hover:text-red-400 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  return `<div class="p-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-2xl font-bold">Gestión de CVs</h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Carga y administra los currículums del equipo</p>
+        </div>
+        <button onclick="openUploadModal()" class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>Cargar CV
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Total CVs</p>
+            <i data-lucide="files" class="w-4 h-4 text-gray-400"></i>
+          </div>
+          <p class="text-2xl font-bold">${counts.total}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Procesados</p>
+            <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+          </div>
+          <p class="text-2xl font-bold text-green-600 dark:text-green-400">${counts.procesado}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs text-gray-500 dark:text-gray-400">En proceso</p>
+            <i data-lucide="loader" class="w-4 h-4 text-yellow-500"></i>
+          </div>
+          <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">${counts.procesando}</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Con error</p>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-red-500"></i>
+          </div>
+          <p class="text-2xl font-bold text-red-500">${counts.error}</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-4" id="upload-filters">${filterBtns}</div>
+
+      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
+            <tr>
+              <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Archivo</th>
+              <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Colaborador</th>
+              <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Cargado por</th>
+              <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fecha</th>
+              <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Estado</th>
+              <th class="text-left py-3 px-4 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length > 0 ? rows : `
+              <tr><td colspan="6" class="py-16 text-center text-gray-400">
+                <i data-lucide="file-x" class="w-10 h-10 mx-auto mb-3 opacity-40"></i>
+                <p class="text-sm">Sin documentos en esta categoría</p>
+              </td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+function afterUpload() {
+  document.getElementById('upload-filters').addEventListener('click', e => {
+    const btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    S.uploadFilter = btn.getAttribute('data-filter');
+    reRenderUpload();
+  });
+}
+
+function reRenderUpload() {
+  document.getElementById('main').innerHTML = uploadHTML();
+  afterUpload();
+  icons();
+}
+
+function openUploadModal() {
+  modal('Cargar Currículum', `
+    <div class="space-y-4">
+      <div id="drop-zone" class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-8 text-center hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer" onclick="document.getElementById('file-input').click()">
+        <i data-lucide="upload-cloud" class="w-10 h-10 mx-auto mb-3 text-gray-400"></i>
+        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Arrastra el PDF aquí o haz clic para seleccionar</p>
+        <p class="text-xs text-gray-400 mt-1">Solo archivos PDF · Máximo 10 MB</p>
+        <input id="file-input" type="file" accept=".pdf" class="hidden" onchange="onFileSelect(event)">
+      </div>
+      <div id="file-preview" class="hidden bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3 flex items-center gap-3">
+        <i data-lucide="file-text" class="w-5 h-5 text-blue-600 shrink-0"></i>
+        <div class="flex-1 min-w-0">
+          <p id="file-name" class="text-sm font-medium truncate"></p>
+          <p id="file-size" class="text-xs text-gray-500"></p>
+        </div>
+        <button onclick="clearFile()" class="text-gray-400 hover:text-red-500 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre del colaborador <span class="text-red-500">*</span></label>
+        <input id="m-emp-name" type="text" placeholder="Ej: Juan García" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+      <div id="upload-error" class="hidden text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
+        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i><span id="upload-error-msg"></span>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal()" class="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">Cancelar</button>
+        <button onclick="submitUpload()" class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>Cargar y procesar
+        </button>
+      </div>
+    </div>`);
+}
+
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('file-preview').classList.remove('hidden');
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = (file.size / 1024).toFixed(0) + ' KB';
+  icons();
+}
+
+function clearFile() {
+  document.getElementById('file-input').value = '';
+  document.getElementById('file-preview').classList.add('hidden');
+}
+
+function showUploadError(msg) {
+  const el = document.getElementById('upload-error');
+  document.getElementById('upload-error-msg').textContent = msg;
+  el.classList.remove('hidden');
+  icons();
+}
+
+function submitUpload() {
+  const empName = document.getElementById('m-emp-name').value.trim();
+  if (!empName) { showUploadError('Ingresa el nombre del colaborador'); return; }
+
+  const fileInput = document.getElementById('file-input');
+  const hasFile = fileInput.files && fileInput.files[0];
+  const fileName = hasFile ? fileInput.files[0].name : `CV_${empName.replace(/\s+/g, '_')}.pdf`;
+  const fileSize = hasFile ? (fileInput.files[0].size / 1024).toFixed(0) + ' KB' : '-- KB';
+
+  const newDoc = {
+    id: 'cv_' + (S.uploadNextId++),
+    employeeName: empName,
+    fileName,
+    uploadedBy: currentUser.name,
+    uploadedAt: new Date().toISOString().split('T')[0],
+    status: 'Procesando',
+    size: fileSize
+  };
+  cvDocuments.unshift(newDoc);
+  closeModal();
+  reRenderUpload();
+
+  setTimeout(() => {
+    const doc = cvDocuments.find(d => d.id === newDoc.id);
+    if (doc) doc.status = 'Procesado';
+    if (S.page === 'upload') reRenderUpload();
+  }, 3000);
+}
+
+function deleteDoc(id) {
+  const doc = cvDocuments.find(d => d.id === id);
+  if (!doc) return;
+  modal('Confirmar eliminación', `
+    <div class="space-y-4">
+      <div class="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500 shrink-0 mt-0.5"></i>
+        <p class="text-sm text-gray-700 dark:text-gray-300">
+          ¿Eliminar <strong>${doc.fileName}</strong>? El perfil de <strong>${doc.employeeName}</strong> dejará de aparecer en las búsquedas. Esta acción no se puede deshacer.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">Cancelar</button>
+        <button onclick="confirmDeleteDoc('${id}')" class="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700">Eliminar</button>
+      </div>
+    </div>`);
+}
+
+function confirmDeleteDoc(id) {
+  const idx = cvDocuments.findIndex(d => d.id === id);
+  if (idx !== -1) cvDocuments.splice(idx, 1);
+  closeModal();
+  reRenderUpload();
+}
+
+function reprocessDoc(id) {
+  const doc = cvDocuments.find(d => d.id === id);
+  if (!doc) return;
+  doc.status = 'Procesando';
+  reRenderUpload();
+  setTimeout(() => {
+    doc.status = 'Procesado';
+    if (S.page === 'upload') reRenderUpload();
+  }, 3000);
+}
+
+// ─── DASHBOARD PAGE ───────────────────────────────────────────────────────────
+
+function dashboardHTML() {
+  const topCompanies = [
+    ['Accenture', 34], ['IBM', 28], ['Rappi', 21], ['Globant', 19],
+    ['Bancolombia', 15], ['Deloitte', 12], ['SAP', 8], ['Mercado Libre', 7]
+  ];
+  const topTechs = [
+    ['Python', 29], ['React', 25], ['SAP', 22], ['AWS', 20],
+    ['Azure', 17], ['Java', 14], ['Salesforce', 11], ['Kubernetes', 9]
+  ];
+  const maxCo = topCompanies[0][1];
+  const maxTe = topTechs[0][1];
+
+  const companyRows = topCompanies.map(([name, count], i) => {
+    const colors = ['bg-blue-600','bg-blue-500','bg-orange-500','bg-green-500','bg-yellow-500','bg-purple-500','bg-red-400','bg-teal-500'];
+    const pct = Math.round(count / maxCo * 100);
+    return `<div class="flex items-center gap-2">
+      <div class="w-24 text-xs font-medium truncate">${name}</div>
+      <div class="flex-1 h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div class="h-1.5 ${colors[i]} rounded-full" style="width:${pct}%"></div>
+      </div>
+      <div class="w-6 text-xs text-right text-gray-500">${count}</div>
+    </div>`;
+  }).join('');
+
+  const techRows = topTechs.map(([name, count], i) => {
+    const colors = ['bg-yellow-500','bg-cyan-500','bg-blue-600','bg-orange-400','bg-blue-500','bg-red-500','bg-sky-500','bg-indigo-500'];
+    const pct = Math.round(count / maxTe * 100);
+    return `<div class="flex items-center gap-2">
+      <div class="w-24 text-xs font-medium">${name}</div>
+      <div class="flex-1 h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div class="h-1.5 ${colors[i]} rounded-full" style="width:${pct}%"></div>
+      </div>
+      <div class="w-6 text-xs text-right text-gray-500">${count}</div>
+    </div>`;
+  }).join('');
+
+  const activity = [
+    { user: 'Jorge Vega',    team: 'Comercial',              icon: 'search',       color: 'text-blue-500',   action: 'buscó "Accenture"',                  result: '2 perfiles',   time: 'Hace 12 min' },
+    { user: 'Sofía Castro',  team: 'Atracción y Talento',    icon: 'search',       color: 'text-blue-500',   action: 'buscó "Python"',                     result: '3 perfiles',   time: 'Hace 28 min' },
+    { user: 'María Pérez',   team: 'Reclutamiento',          icon: 'upload-cloud', color: 'text-green-500',  action: 'procesó el CV de Isabela Moreno',    result: 'Indexado',     time: 'Hace 2h' },
+    { user: 'Andrés Mora',   team: 'Comercial',              icon: 'search',       color: 'text-blue-500',   action: 'buscó "Bancolombia"',                result: '2 perfiles',   time: 'Hace 3h' },
+    { user: 'Luis Ramírez',  team: 'Reclutamiento',          icon: 'upload-cloud', color: 'text-yellow-500', action: 'cargó el CV de Ricardo Jiménez',     result: 'Procesando',   time: 'Hace 6h' },
+    { user: 'Camilo Torres', team: 'Comercial',              icon: 'search',       color: 'text-blue-500',   action: 'buscó "Globant"',                    result: '2 perfiles',   time: 'Ayer 4pm' }
+  ];
+
+  return `<div class="p-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold">Panel de Control</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">KPIs de adopción y rendimiento · Semana del 24 – 31 Mar 2025</p>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Búsquedas esta semana</p>
+            <div class="w-8 h-8 bg-blue-50 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+              <i data-lucide="search" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+            </div>
+          </div>
+          <p class="text-3xl font-bold">142</p>
+          <p class="text-xs text-green-600 dark:text-green-400 mt-1.5 flex items-center gap-1">
+            <i data-lucide="trending-up" class="w-3 h-3"></i>+18% vs semana anterior
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Reuniones generadas</p>
+            <div class="w-8 h-8 bg-green-50 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-green-600 dark:text-green-400"></i>
+            </div>
+          </div>
+          <p class="text-3xl font-bold">23</p>
+          <p class="text-xs text-green-600 dark:text-green-400 mt-1.5 flex items-center gap-1">
+            <i data-lucide="trending-up" class="w-3 h-3"></i>+35% vs mes anterior
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Tasa de adopción</p>
+            <div class="w-8 h-8 bg-purple-50 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
+            </div>
+          </div>
+          <p class="text-3xl font-bold">78%</p>
+          <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1.5 flex items-center gap-1">
+            <i data-lucide="target" class="w-3 h-3"></i>Meta semanal: 80%
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs text-gray-500 dark:text-gray-400">Tiempo resp. promedio</p>
+            <div class="w-8 h-8 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center">
+              <i data-lucide="zap" class="w-4 h-4 text-yellow-600 dark:text-yellow-400"></i>
+            </div>
+          </div>
+          <p class="text-3xl font-bold">0.8<span class="text-lg font-normal text-gray-500">s</span></p>
+          <p class="text-xs text-green-600 dark:text-green-400 mt-1.5 flex items-center gap-1">
+            <i data-lucide="check-circle" class="w-3 h-3"></i>SLA &lt;5s — 100% cumplido
+          </p>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <div class="lg:col-span-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-gray-500"></i>Búsquedas diarias (últimos 14 días)
+          </h3>
+          <canvas id="chart-searches" height="110"></canvas>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-gray-500"></i>Adopción por equipo
+          </h3>
+          <canvas id="chart-teams" height="140"></canvas>
+          <div class="mt-4 space-y-2">
+            ${[['Equipo Comercial','bg-blue-500',68],['Atracción y Talento','bg-purple-500',22],['Otros','bg-gray-400',10]].map(([label,color,pct]) =>
+              `<div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${color} shrink-0"></span><span class="text-gray-600 dark:text-gray-400">${label}</span></div>
+                <span class="font-semibold">${pct}%</span>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="building-2" class="w-4 h-4 text-gray-500"></i>Empresas más buscadas
+          </h3>
+          <div class="space-y-3">${companyRows}</div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+          <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="code-2" class="w-4 h-4 text-gray-500"></i>Tecnologías más buscadas
+          </h3>
+          <div class="space-y-3">${techRows}</div>
+        </div>
+      </div>
+
+      <!-- Activity -->
+      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5">
+        <h3 class="text-sm font-semibold mb-4 flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-gray-500"></i>Actividad reciente
+        </h3>
+        <div class="space-y-3">
+          ${activity.map(a => `
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0">
+                <i data-lucide="${a.icon}" class="w-3.5 h-3.5 ${a.color}"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm"><span class="font-medium">${a.user}</span> <span class="text-xs text-gray-400">(${a.team})</span> ${a.action}</p>
+              </div>
+              <span class="text-xs px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded shrink-0">${a.result}</span>
+              <span class="text-xs text-gray-400 shrink-0 hidden sm:block">${a.time}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function afterDashboard() {
+  const textColor  = S.dark ? '#9ca3af' : '#6b7280';
+  const gridColor  = S.dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+
+  const ctx1 = document.getElementById('chart-searches');
+  if (ctx1) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['18M','19M','20M','21M','22M','23M','24M','25M','26M','27M','28M','29M','30M','31M'],
+        datasets: [{
+          label: 'Búsquedas',
+          data: [8, 12, 15, 11, 19, 7, 5, 21, 18, 24, 16, 22, 19, 25],
+          backgroundColor: 'rgba(59,130,246,0.75)',
+          borderColor: 'rgba(59,130,246,1)',
+          borderWidth: 1,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
+          x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const ctx2 = document.getElementById('chart-teams');
+  if (ctx2) {
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Comercial', 'Atracción y Talento', 'Otros'],
+        datasets: [{
+          data: [68, 22, 10],
+          backgroundColor: ['rgba(59,130,246,0.85)', 'rgba(168,85,247,0.85)', 'rgba(156,163,175,0.8)'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        cutout: '68%'
+      }
+    });
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderSidebar();
+  renderNotifications();
+  renderPage();
+
+  document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+  document.getElementById('btn-notif').addEventListener('click', e => toggleDrop(e, 'drop-notif'));
+  document.getElementById('btn-user').addEventListener('click', e => toggleDrop(e, 'drop-user'));
+
+  document.getElementById('btn-notif-read').addEventListener('click', e => {
+    e.stopPropagation();
+    notifications.forEach(n => n.unread = false);
+    renderNotifications();
+  });
+
+  document.getElementById('modal-bg').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  document.addEventListener('click', closeDrops);
+
+  document.getElementById('sidebar-nav').addEventListener('click', e => {
+    const btn = e.target.closest('[data-nav]');
+    if (!btn) return;
+    go(btn.getAttribute('data-nav'));
+  });
+});
+</script>
+</body>
+</html>
